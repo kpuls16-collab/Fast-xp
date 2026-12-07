@@ -1,16 +1,11 @@
 name: build
-on:
-  push:
-  workflow_dispatch:
+on: [push, pull_request, workflow_dispatch]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Unzip project
-        run: unzip -q xp-throw-mod.zip
 
       - uses: actions/setup-java@v4
         with:
@@ -22,10 +17,9 @@ jobs:
           gradle-version: 9.4.1
 
       - name: Build jar
-        working-directory: xp-throw-mod
         run: gradle build --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: xp-throw-speed-jar
-          path: xp-throw-mod/build/libs/*.jar
+          path: build/libs/*.jar
