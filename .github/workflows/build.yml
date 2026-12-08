@@ -1,11 +1,16 @@
 name: build
-on: [push, pull_request, workflow_dispatch]
+on: [push, workflow_dispatch]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: |
+          unzip -q xp-throw-mod.zip -d project
+          find project -name settings.gradle
 
       - uses: actions/setup-java@v4
         with:
@@ -17,9 +22,13 @@ jobs:
           gradle-version: 9.4.1
 
       - name: Build jar
-        run: gradle build --no-daemon
+        run: |
+          cd "$(dirname "$(find project -name settings.gradle | head -1)")"
+          gradle build --no-daemon
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp build/libs/*.jar "$GITHUB_WORKSPACE/out/"
 
       - uses: actions/upload-artifact@v4
         with:
           name: xp-throw-speed-jar
-          path: build/libs/*.jar
+          path: out/*.jar
